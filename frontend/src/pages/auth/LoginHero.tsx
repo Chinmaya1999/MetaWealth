@@ -93,7 +93,7 @@ export default function LoginHero({ compact = false }: { compact?: boolean }) {
 
       {!compact && (<>
         <div className="absolute inset-x-0 top-0 p-10 xl:p-14 text-white pointer-events-none">
-          <div className="mw-rise" style={{ animationDelay: ".1s" }}><img src="/logo-light.png" alt="MetaWealth Capital" className="h-14 w-auto" /></div>
+          <div className="mw-rise" style={{ animationDelay: ".1s" }}><img src="/logo.png" alt="MetaWealth Capital" className="box-content h-12 w-auto rounded-2xl bg-white px-5 py-3.5 shadow-[0_18px_40px_-16px_rgba(0,0,0,.6)]" /></div>
           <h1 className="font-serif text-[2.6rem] xl:text-5xl leading-[1.1] mt-12 max-w-2xl min-h-[2.2em] mw-rise" style={{ animationDelay: ".35s" }}>One plan for<br />your <span key={w} className="inline-block text-[#8FD584] mw-rise" style={{ animationDelay: "0s", animationDuration: ".6s" }}>{WORDS[w]}</span>.</h1>
           <p className="mt-4 max-w-sm text-white/70 text-[15px] mw-rise" style={{ animationDelay: ".6s" }}>Wherever you earn, in rupees or dirhams or dollars, your advisor plans it as one.</p>
         </div>

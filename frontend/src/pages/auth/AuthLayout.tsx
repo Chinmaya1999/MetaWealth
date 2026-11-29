@@ -9,7 +9,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen md:h-screen md:grid md:grid-cols-[1.35fr_1fr] md:grid-rows-[100%] bg-[#F6F3EC]">
       <div className="relative h-52 md:h-full overflow-hidden"><LoginHero compact={typeof window !== "undefined" && window.innerWidth < 768} />
-        <div className="md:hidden absolute inset-0 p-5 text-white"><img src="/logo-light.png" alt="MetaWealth Capital" className="h-10 w-auto" /></div></div>
+        <div className="md:hidden absolute inset-0 p-5 text-white"><img src="/logo.png" alt="MetaWealth Capital" className="box-content h-8 w-auto rounded-xl bg-white px-3 py-2 shadow-lg" /></div></div>
       <div className="scroll-soft relative flex min-h-0 overflow-x-hidden md:overflow-y-auto px-6 py-10 md:px-12" style={{ background: "radial-gradient(900px 500px at 100% 0%, rgba(85,184,72,.22), transparent 60%), radial-gradient(700px 500px at 0% 100%, rgba(109,134,185,.16), transparent 60%), #F6F3EC" }}>
         <div className="m-auto w-full max-w-[400px]">{children}</div>
       </div>
