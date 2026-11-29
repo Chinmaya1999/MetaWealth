@@ -5,6 +5,7 @@ import { LayoutDashboard, Users, Settings, FileText, ClipboardList, Target, Wall
 import { useAuth, portalFor, type Role } from "../stores/auth";
 import PortalLayout from "../layouts/PortalLayout";
 import Login from "../pages/auth/Login";
+import Signup from "../pages/auth/Signup";
 import { ForgotPassword, ResetPassword } from "../pages/auth/Recover";
 import Account from "../pages/Account";
 import * as C from "../pages/client/ClientPages";
@@ -28,7 +29,7 @@ export default function App() {
     <QueryClientProvider client={qc}>
       <BrowserRouter>
         <Routes>
-          <Route path="/login" element={<Login />} /><Route path="/forgot-password" element={<ForgotPassword />} /><Route path="/reset-password" element={<ResetPassword />} />
+          <Route path="/login" element={<Login />} /><Route path="/signup" element={<Signup />} /><Route path="/forgot-password" element={<ForgotPassword />} /><Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/client" element={<Guard roles={["client"]}><PortalLayout title="Client" action={{ label: "Add goal", to: "/client/questionnaire?step=3", icon: Plus }} nav={[
             { to: "/client", label: "Overview", icon: LayoutDashboard, end: true },
             { to: "/client/insights", label: "Insights", icon: Sparkles, badge: "insights" },

@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { AlertCircle, ArrowRight, Check, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useAuth, portalFor } from "../../stores/auth";
-import LoginHero from "./LoginHero";
+import AuthLayout, { field, label } from "./AuthLayout";
 
 const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string | null) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* storage unavailable */ } } };
 const greeting = () => { const h = new Date().getHours(); return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"; };
@@ -25,16 +25,9 @@ export default function Login() {
     } catch (x: any) { setErr(x.response?.status === 429 ? "Too many attempts. Please wait a few minutes and try again." : x.response?.data?.error?.message ?? "Sign-in failed. Please try again."); setShake((n) => n + 1); }
     finally { setBusy(false); }
   }
-  const field = "peer w-full rounded-2xl bg-white border border-[#E4E0D6] pl-12 pr-4 pt-6 pb-2.5 text-[15px] outline-none shadow-[inset_0_1px_2px_rgba(26,88,118,.05)] transition focus:border-gold focus:ring-4 focus:ring-gold/20";
-  const label = "pointer-events-none absolute left-12 top-4 text-sm text-muted transition-all peer-focus:top-2 peer-focus:text-[11px] peer-focus:text-gold peer-[:not(:placeholder-shown)]:top-2 peer-[:not(:placeholder-shown)]:text-[11px]";
-
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[1.35fr_1fr] bg-[#F6F3EC]">
-      <div className="relative h-52 md:h-auto md:min-h-screen overflow-hidden"><LoginHero compact={typeof window !== "undefined" && window.innerWidth < 768} />
-        <div className="md:hidden absolute inset-0 p-5 text-white"><img src="/logo-light.png" alt="MetaWealth Capital" className="h-10 w-auto" /></div></div>
-
-      <div className="relative flex items-center justify-center px-6 py-10 md:px-12 overflow-hidden" style={{ background: "radial-gradient(900px 500px at 100% 0%, rgba(85,184,72,.22), transparent 60%), radial-gradient(700px 500px at 0% 100%, rgba(109,134,185,.16), transparent 60%), #F6F3EC" }}>
-        <form key={shake} onSubmit={submit} className={`w-full max-w-[400px] ${shake ? "mw-shake" : ""}`} noValidate>
+    <AuthLayout>
+        <form key={shake} onSubmit={submit} className={shake ? "mw-shake" : ""} noValidate>
           <div className="mw-rise" style={{ animationDelay: ".1s" }}>
             <div className="chip mb-4">{greeting()}</div>
             <h2 className="font-serif text-4xl text-navy leading-tight">Welcome back</h2>
@@ -70,10 +63,11 @@ export default function Login() {
             </span>
           </button>
 
+          <p className="mt-5 text-center text-sm text-muted mw-rise" style={{ animationDelay: ".62s" }}>New client in Dubai? <Link to="/signup" className="text-navy font-semibold hover:underline">Create an account</Link></p>
+
           <div className="mt-8 rounded-2xl border border-[#E4E0D6] bg-white/60 px-4 py-3 text-xs text-muted leading-relaxed mw-rise" style={{ animationDelay: ".7s" }}>For your protection, sessions expire automatically and accounts lock after repeated failed attempts.</div>
           <p className="mt-6 text-center text-[11px] text-muted mw-rise" style={{ animationDelay: ".8s" }}>© MetaWealth Capital</p>
         </form>
-      </div>
-    </div>
+    </AuthLayout>
   );
 }

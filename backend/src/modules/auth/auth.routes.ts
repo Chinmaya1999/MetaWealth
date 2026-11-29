@@ -13,6 +13,9 @@ import mongoose from "mongoose";
 import { encrypt, decrypt } from "../../security/crypto";
 import { newSecret, verifyTotp, otpauthUri } from "../../security/totp";
 import { sendMail } from "../../utils/mailer";
+import { logger } from "../../utils/logger";
+import { Client } from "../../database/models";
+import { notify } from "../notifications";
 
 export const authRouter = Router();
 const COOKIE = "mwc_rt";
@@ -57,6 +60,49 @@ authRouter.post("/login", limiter, async (req, res, next) => {
     const accessToken = await issue(user, res);
     await AuditLog.create({ userId: user._id, action: "auth.login", entity: "User", entityId: String(user._id), requestId: req.id, ip: req.ip });
     res.json({ accessToken, user: publicUser(user) });
+  } catch (e) { next(e); }
+});
+
+// ---- client self sign-up, open to Dubai (UAE) clients only. Always creates a "client"; staff accounts are only created by an admin.
+const registerLimiter = rateLimit({ windowMs: 60 * 60_000, limit: 10, standardHeaders: true, legacyHeaders: false });
+const registerSchema = z.object({
+  name: z.string().trim().min(2, "Enter your full name").max(80),
+  email: z.string().trim().toLowerCase().email("Enter a valid email address"),
+  // a UAE mobile is required; accepted as 05x, 971 5x, +971 5x or 00971 5x and stored as +9715xxxxxxxx
+  phone: z.string({ required_error: "Enter your UAE mobile number" }).transform((v) => v.replace(/[\s()-]/g, ""))
+    .pipe(z.string().regex(/^(\+971|00971|971|0)?5\d{8}$/, "Enter a UAE mobile number, for example +971 50 123 4567"))
+    .transform((v) => "+971" + v.slice(-9)),
+  password: pwSchema.refine((p) => Buffer.byteLength(p) <= 72, "Password is too long"), // bcrypt ignores anything past 72 bytes
+  consent: z.literal(true, { errorMap: () => ({ message: "Please accept to continue" }) }),
+});
+
+/** The active advisor with the fewest clients; an admin takes the client if there is no advisor. */
+async function pickAdvisor() {
+  for (const roles of [["advisor"], ["admin", "super_admin"]]) {
+    const staff = await User.find({ role: mongoose.trusted({ $in: roles }) as any, isActive: true, deletedAt: null }).select("role").sort({ createdAt: 1 });
+    if (!staff.length) continue;
+    const load = await Promise.all(staff.map((s) => Client.countDocuments({ advisorId: s._id, deletedAt: null })));
+    return staff[load.indexOf(Math.min(...load))];
+  }
+  throw new HttpError(503, "Sign-up is not available right now. Please contact us.", "NO_ADVISOR");
+}
+
+authRouter.post("/register", registerLimiter, async (req, res, next) => {
+  try {
+    const { name, email, phone, password } = registerSchema.parse(req.body);
+    const residency = "NRI - UAE"; // set by the server, never taken from the request
+    const duplicate = new HttpError(409, "An account with this email already exists. Sign in or reset your password.", "DUPLICATE");
+    if (await User.exists({ email })) throw duplicate;
+    const advisor = await pickAdvisor();
+    const user = await User.create({ email, name, role: "client", passwordHash: await bcrypt.hash(password, 12) }).catch((e) => { throw e?.code === 11000 ? duplicate : e; });
+    const client = await Client.create({ userId: user._id, advisorId: advisor._id, name, email, residency, status: "data_gathering", data: { profile: { name, residency, phone } } })
+      .catch(async (e) => { await User.deleteOne({ _id: user._id }); throw e; }); // never leave a login without a client record
+    await AuditLog.create({ userId: user._id, action: "auth.register", entity: "Client", entityId: String(client._id), after: { consentAcceptedAt: new Date() }, requestId: req.id, ip: req.ip });
+    const base = advisor.role === "advisor" ? "/advisor" : "/admin";
+    await notify([advisor._id], { kind: "signup", title: `New client signed up: ${name}`, body: `${residency} · ${email}`, link: `${base}/clients/${client._id}` })
+      .catch((e) => logger.error({ err: String(e) }, "sign-up notification failed")); // the account exists either way
+    const accessToken = await issue(user, res);
+    res.status(201).json({ accessToken, user: publicUser(user) });
   } catch (e) { next(e); }
 });
 
