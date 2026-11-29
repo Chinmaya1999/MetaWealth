@@ -130,7 +130,7 @@ jobs:
       - name: Health check
         run: |
           for i in $(seq 1 30); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' "http://$HOST/api/v1/health" || true)
+            code=$(curl -s -o /dev/null -w '%{http_code}' "http://$HOST:8081/api/v1/health" || true)
             echo "attempt $i: HTTP $code"
             [ "$code" = "200" ] && exit 0
             sleep 5
