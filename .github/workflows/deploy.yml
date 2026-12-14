@@ -89,6 +89,13 @@ jobs:
             sudo curl -fsSL "https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-$(uname -m)" -o /usr/local/lib/docker/cli-plugins/docker-compose
             sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
           fi
+          if [ -z "$(swapon --noheadings)" ]; then
+            echo ">> adding 2G swap (small instance)"
+            sudo dd if=/dev/zero of=/swapfile bs=1M count=2048 status=none
+            sudo chmod 600 /swapfile
+            sudo mkswap /swapfile && sudo swapon /swapfile
+            grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab >/dev/null
+          fi
           sudo docker --version && sudo docker compose version
           mkdir -p ~/metawealth
           REMOTE
